@@ -7,3 +7,8 @@ credentials.json
 accounts/
 *.zip
 SOURCE.txt
+
+.wrangler/
+.dev.vars
+cloud-credentials.json
+cloud-secrets.json

@@ -1,3 +1,17 @@
+# Web hosting cố định
+
+**https://ps99.duyvip453.workers.dev**
+
+Bản hosting chạy trên Cloudflare Workers + SQLite Durable Object. PC/điện thoại mở trực tiếp URL này, không cần Termux hoặc tunnel. Username admin, dùng mật khẩu riêng đã được cấp; source không chứa mật khẩu hoặc writeToken. API script: POST /api/report với Bearer writeToken của **bản hosting** (khác khóa tự sinh trên Termux). Dữ liệu acc của bản hosting được giữ trong Cloudflare, không nằm trong GitHub hoặc máy cloud phone. Dữ liệu cũ ở Termux không bị xóa và chưa tự chuyển lên hosting.
+
+Triển khai thay đổi hosting bằng `npm run deploy:cloud` sau khi build giao diện nếu có sửa UI; giữ cấu hình secrets và DO namespace. Push GitHub đơn thuần chưa tự deploy hosting, chưa thiết lập CI/Cloudflare Builds. Tự update Termux bên dưới chỉ áp dụng bản chạy local cũ.
+
+Secrets DASH_PASSWORD và REPORT_TOKEN đặt qua Wrangler secret. Không upload cloud-secrets.json, cloud-credentials.json hay .dev.vars. Có thể xóa file secrets import sau khi deploy; credentials cần lưu riêng an toàn để dùng script gửi dữ liệu. Không mua tên miền hoặc đổi gói thanh toán khi triển khai bản này; quota tài khoản Cloudflare vẫn áp dụng.
+
+Đã kiểm tra hosting thực tế: HTTPS health200, ẩn danh401, trang đăng nhập đúng200, assets JS/CSS200, gửi test JSON200, đọc SQLite đúng, xóa riêng test record200. Không coi đây là test mọi chức năng Roblox/script chưa viết.
+
+---
+
 # Một lệnh chạy web công khai và tự cập nhật
 
 Bản hiện tại chỉ công bố link sau khi HTTPS `/api/health` trả đúng mã ngẫu nhiên của phiên web này. Có URL nhưng DNS chưa hoạt động sẽ không được báo sẵn sàng. Không truy cập được trong 90 giây hoặc tunnel ngắt: tự tạo lại, luân phiên HTTP2/QUIC và dùng IPv4. Sau khi sẵn sàng, kiểm tra lại mỗi 30 giây, lỗi liên tiếp 3 lần thì tự phục hồi. Giữ web local và updater chạy trong lúc thử lại.

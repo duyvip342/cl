@@ -10,7 +10,9 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build --outDir site",
     "start": "node server.js",
-    "test": "node --test --test-timeout=30000 server.test.js launcher.test.js tunnel.test.js auto-update.test.js public-link.test.js"
+    "test": "node --test --test-timeout=30000 server.test.js launcher.test.js tunnel.test.js auto-update.test.js public-link.test.js",
+    "deploy:cloud": "npx --yes wrangler@4.177.0 deploy --config wrangler.jsonc",
+    "test:cloud": "node --test cloud/worker.test.mjs"
   },
   "type": "module",
   "engines": {
