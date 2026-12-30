@@ -1,3 +1,19 @@
+# Một lệnh chạy web công khai và tự cập nhật
+
+```sh
+pkg update -y && pkg install -y nodejs-lts git curl cloudflared && curl -fsSL "https://raw.githubusercontent.com/duyvip342/cl/main/start.sh" -o "$TMPDIR/ps99-start.sh" && bash "$TMPDIR/ps99-start.sh" duyvip342/cl main
+```
+
+- Giữ Termux chạy. Không trở về dấu nhắc là bình thường: web đang phục vụ, không phải bị treo. Trạng thái nhắc lại mỗi 30 giây; ẩn log kiểm tra Cloudflare thông thường.
+- `l` rồi Enter: hiện riêng link HTTPS. `a` rồi Enter hoặc Ctrl+C: dừng web/tunnel/updater. Dữ liệu acc và khóa giữ nguyên tại ~/.ps99-dashboard.
+- Mỗi 60 giây kiểm tra commit GitHub. Tải worktree tạm, kiểm tra cú pháp runtime và assets trong index.html trước khi đổi source. Không có cập nhật thì không restart. Lỗi tải/kiểm tra: giữ bản hiện tại, thử lại sau.
+- Có source mới hợp lệ: tự chuyển và khởi động lại cả web/tunnel; link trycloudflare có thể đổi. Nếu bản mới lỗi ngay khi khởi động, thử quay về commit trước và tránh thử lại commit đã lỗi trong cùng phiên. Không chạy npm hoặc xóa dữ liệu acc. Rollback source không đảo ngược migration dữ liệu do source tương lai có thể thực hiện.
+- Chỉ cập nhật app; không tự nâng cấp Node/Termux/cloudflared. Đóng Termux hoặc Android tắt tiến trình thì web dừng, updater không chạy nữa.
+- Quick Tunnel không cho chọn tên link. Muốn link ngắn/cố định cần tên miền riêng và tunnel cố định. Gõ l để hiện link cho dễ copy.
+- Đã kiểm tra Git update local, candidate lỗi bị từ chối, server/stop/persistence. Chưa test tự cập nhật trực tiếp trên Android. Chạy launcher mới một lần để bật tính năng; trang trình duyệt đang mở có thể cần refresh sau khi source đổi.
+
+---
+
 # Chạy/cập nhật bằng một lệnh Termux
 
 Upload **nội dung** thư mục này lên gốc repo GitHub public của bạn, bao gồm `site/`, `public/`, `start.sh`, `run.mjs` và các file nguồn. Không upload node_modules hoặc dữ liệu acc.

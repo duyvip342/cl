@@ -1,6 +1,7 @@
 import {spawn} from 'node:child_process'
 import {startTunnel} from './tunnel.mjs'
 import {nodeCommand} from './node-runtime.mjs'
+import {prepareUpdate} from './auto-update.mjs'
 import {createInterface} from 'node:readline'
 import {mkdirSync,openSync,closeSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs'
 import {homedir} from 'node:os'
@@ -12,6 +13,9 @@ mkdirSync(dir,{recursive:true,mode:0o700})
 const lock=join(dir,'launcher.lock')
 let owned=false,child,rl,timer,stopping=false,tunnel,bootTimer
 const active=new Set()
+let updateTimer,statusTimer,serverTimer,checking=false,serverReady=false,updateRequest=false,publicUrl=''
+const updates=new AbortController()
+const app=fileURLToPath(new URL('.',import.meta.url))
 let result=0
 try{
   try{closeSync(openSync(lock,'wx',0o600));owned=true}
@@ -35,8 +39,12 @@ try{
   const stop=(code=0)=>{
     if(stopping)return
     stopping=true;result=code
+    clearInterval(updateTimer)
+    clearInterval(statusTimer)
+    clearTimeout(serverTimer)
+    if(code!==75)updates.abort()
     clearTimeout(bootTimer)
-    console.log('\nDang dung web va tunnel; du lieu acc duoc giu nguyen.')
+    console.log(code===75?'\nDang doi source moi...':'\nDang dung web va tunnel; du lieu acc duoc giu nguyen.')
     rl?.close()
     for(const p of active)p.kill('SIGTERM')
     timer=setTimeout(()=>{for(const p of active)p.kill('SIGKILL')},4000)
@@ -58,17 +66,48 @@ try{
   child=watch(spawn(nodeCommand(),[fileURLToPath(new URL('./server.js',import.meta.url))],{
     env:{...process.env,PS99_DIR:dir},stdio:['ignore','pipe','inherit']
   }))
+  serverTimer=setTimeout(()=>{console.error('Web khong khoi dong trong 20 giay.');stop(1)},20000)
   let serverOutput=''
   child.stdout.on('data',chunk=>{
     process.stdout.write(chunk)
-    if(stopping||tunnel||process.env.PS99_TUNNEL!=='1')return
+    if(stopping)return
     serverOutput=(serverOutput+chunk.toString()).slice(-4096)
     const port=Number(serverOutput.match(/Dashboard http:\/\/127\.0\.0\.1:(\d+)/)?.[1])
     if(!port)return
+    if(!serverReady){
+      serverReady=true
+      clearTimeout(serverTimer)
+      try{unlinkSync(fileURLToPath(new URL('./.git/ps99-previous',import.meta.url)))}catch{}
+      console.log('WEB DANG CHAY. Khong can go them lenh. Go a roi Enter de dung.')
+      statusTimer=setInterval(()=>console.log('\nWEB VAN DANG CHAY | '+(publicUrl||'Dang cho link HTTPS')+' | a + Enter: dung'),30000)
+      if(process.env.PS99_AUTO_UPDATE==='1'){
+        console.log('TU CAP NHAT: kiem tra GitHub moi 60 giay; du lieu acc giu nguyen.')
+        updateTimer=setInterval(async()=>{
+          if(checking||stopping)return
+          checking=true
+          let candidate
+          try{
+            candidate=await prepareUpdate(app,process.env.PS99_BRANCH||'main',updates.signal)
+            if(!candidate||stopping)return
+            console.log('Da kiem tra source moi '+candidate.next.slice(0,7)+'. Dang cap nhat...')
+            updateRequest=true
+            const closed=[...active].map(p=>new Promise(resolve=>p.once('close',resolve)))
+            stop(75)
+            await Promise.all(closed)
+            await candidate.apply()
+          }catch(e){
+            if(updateRequest){result=1;process.exitCode=1}
+            if(!updates.signal.aborted)console.error('Cap nhat chua thanh cong; thu lai sau. '+e.message.split('\n')[0])
+          }finally{await candidate?.dispose();checking=false}
+        },60000)
+      }
+    }
+    if(tunnel||process.env.PS99_TUNNEL!=='1')return
     console.log('Dang tao link HTTPS; vui long doi...')
     try{
       tunnel=watch(startTunnel(port,{
-        onUrl:url=>{clearTimeout(bootTimer);console.log('\nLINK WEB MO TREN MAY KHAC: '+url+'\nDang nhap: admin (dung password trong credentials.json).\n')},
+        log:chunk=>{if(/\bERR\b|\bWRN\b/.test(chunk.toString()))process.stderr.write(chunk)},
+        onUrl:url=>{publicUrl=url;clearTimeout(bootTimer);console.log('\nLINK WEB MO TREN MAY KHAC: '+url+'\nDang nhap: admin (dung password trong credentials.json).\n')},
         onFailure:()=>stop(1)
       }))
       bootTimer=setTimeout(()=>{console.error('Khong tao duoc link trong 90 giay. Hay kiem tra mang va chay lai.');stop(1)},90000)
@@ -76,8 +115,12 @@ try{
     }catch(e){console.error(e.message);stop(1)}
   })
   rl=createInterface({input:process.stdin,terminal:false})
-  rl.on('line',line=>{if(line.trim().toLowerCase()==='a')stop()})
+  rl.on('line',line=>{
+    const key=line.trim().toLowerCase()
+    if(key==='a')stop()
+    if(key==='l')console.log('\nLINK WEB:\n'+(publicUrl||'Dang cho Cloudflare tao link...')+'\n')
+  })
   rl.on('close',()=>{process.stdin.destroy();if(!stopping)stop()})
-  console.log('Go a roi Enter de dung. Ctrl+C cung dung. Chay lai lenh de cap nhat source.')
+  console.log('a + Enter: dung | l + Enter: hien link | Ctrl+C: dung')
 }catch(e){console.error(e.message);process.exitCode=1;if(owned)try{unlinkSync(lock)}catch{}}
 

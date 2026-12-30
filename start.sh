@@ -39,8 +39,28 @@ app="$release/app"
 [[ -f "$app/site/index.html" && -f "$app/run.mjs" ]] || {
   echo 'Repo thieu site/index.html hoac run.mjs. Hay upload ca thu muc site.' >&2; exit 1;
 }
-for file in server.js store.js enrich.js run.mjs tunnel.mjs node-runtime.mjs; do "$PS99_NODE_BIN" --check "$app/$file"; done
+for file in server.js store.js enrich.js run.mjs tunnel.mjs node-runtime.mjs auto-update.mjs; do "$PS99_NODE_BIN" --check "$app/$file"; done
 export PS99_DIR="${PS99_DIR:-$HOME/.ps99-dashboard}"
-"$PS99_NODE_BIN" "$app/run.mjs" <&0 &
-runner=$!
-wait "$runner"
+export PS99_AUTO_UPDATE=1
+export PS99_BRANCH="$branch"
+while true; do
+  "$PS99_NODE_BIN" "$app/run.mjs" <&0 &
+  runner=$!
+  code=0
+  wait "$runner" || code=$?
+  runner=''
+  if [[ "$code" == 75 ]]; then
+    echo 'Source da cap nhat. Dang tu khoi dong ban moi...'
+    continue
+  fi
+  if [[ "$code" != 0 && -f "$app/.git/ps99-previous" ]]; then
+    previous=$(cat "$app/.git/ps99-previous")
+    [[ "$previous" =~ ^[a-f0-9]{40}$ ]] || exit "$code"
+    echo 'Ban moi khoi dong loi; dang quay ve ban truoc.'
+    git -C "$app" rev-parse HEAD > "$app/.git/ps99-rejected"
+    git -C "$app" reset --hard "$previous"
+    rm -f "$app/.git/ps99-previous"
+    continue
+  fi
+  exit "$code"
+done
