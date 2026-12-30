@@ -5,16 +5,16 @@ Upload **nội dung** thư mục này lên gốc repo GitHub public của bạn,
 Thay `duyvip342/cl` bằng repo thực tế ở cả hai vị trí dưới đây, nhánh mặc định `main`:
 
 ```sh
-pkg install -y nodejs-lts git curl && curl -fsSL "https://raw.githubusercontent.com/duyvip342/cl/main/start.sh" -o "$TMPDIR/ps99-start.sh" && bash "$TMPDIR/ps99-start.sh" duyvip342/cl main
+pkg update -y && pkg install -y nodejs-lts git curl cloudflared && curl -fsSL "https://raw.githubusercontent.com/duyvip342/cl/main/start.sh" -o "$TMPDIR/ps99-start.sh" && bash "$TMPDIR/ps99-start.sh" duyvip342/cl main
 ```
 
-Mỗi lần chạy lệnh: tải launcher, clone source mới từ GitHub vào thư mục tạm, rồi chạy bản đã build trong `site/`. Không cần npm install trên điện thoại. Nếu tải thất bại, lệnh dừng, không âm thầm chạy bản cũ. Giao diện sửa trên PC phải được build lại và upload cả site.
+Mỗi lần chạy lệnh: tải launcher, clone source mới từ GitHub vào thư mục tạm, rồi chạy bản đã build trong `site/` và Cloudflare tunnel. Chờ dòng LINK WEB MO TREN MAY KHAC rồi mở URL HTTPS đó trên máy bất kỳ. Không cần phiên Termux thứ hai để chạy tunnel. Không cần npm install trên điện thoại. Nếu tải thất bại, lệnh dừng, không âm thầm chạy bản cũ. Giao diện sửa trên PC phải được build lại và upload cả site.
 
-**Dừng:** gõ `a` rồi Enter ngay trong Termux đang chạy. Ctrl+C cũng dừng. Launcher dừng tiến trình web, giải phóng lock và dọn source tạm. Không có nút dừng trên web. Không cần xóa/cài lại Termux. Nếu mở thêm launcher khi một bản đang chạy cùng thư mục dữ liệu, bản thứ hai sẽ báo lỗi thay vì chạy chồng.
+**Dừng:** gõ `a` rồi Enter ngay trong Termux đang chạy. Ctrl+C cũng dừng. Launcher dừng cả tiến trình web và tunnel, giải phóng lock và dọn source tạm. Không có nút dừng trên web. Không cần xóa/cài lại Termux. Nếu mở thêm launcher khi một bản đang chạy cùng thư mục dữ liệu, bản thứ hai sẽ báo lỗi thay vì chạy chồng.
 
 **Chạy lại:** dùng lại chính lệnh trên để lấy source mới. Dữ liệu và khóa vẫn ở `~/.ps99-dashboard/`, dùng tiếp định dạng cũ, không xóa hoặc reset. Đổi máy thì dữ liệu không tự đồng bộ: cần sao lưu/chuyển thư mục này riêng. Đừng xóa thư mục đó hoặc dữ liệu ứng dụng Termux. Biến PS99_DIR nếu dùng cần trỏ tới nơi lưu cố định ngoài source.
 
-Mở http://127.0.0.1:3000. Username admin; mật khẩu đọc tại `~/.ps99-dashboard/credentials.json` trên thiết bị riêng. Không đưa file này lên GitHub. Server chỉ phục vụ web trên máy đang chạy; truy cập từ máy khác vẫn cần HTTPS tunnel như hướng dẫn bên dưới. Launcher không quản lý tunnel khởi chạy riêng hoặc dừng script Roblox từ xa.
+Mở http://127.0.0.1:3000. Username admin; mật khẩu đọc tại `~/.ps99-dashboard/credentials.json` trên thiết bị riêng. Không đưa file này lên GitHub. Launcher tự mở tunnel để truy cập từ máy khác; link trycloudflare thay đổi mỗi lần khởi động. Dữ liệu không phụ thuộc link. Launcher không dừng script Roblox từ xa. Nếu tự chạy thêm tunnel riêng, tunnel đó vẫn cần dừng riêng. PS99_TUNNEL=0 trước bash start.sh chỉ chạy local.
 
 Giới hạn: dành cho Termux Android hỗ trợ các gói nodejs-lts/git/curl; không thể bảo đảm chạy trên mọi thiết bị hoặc khi Android đã tắt Termux. Bản này đã kiểm tra local trên Windows, chưa chạy trên điện thoại Termux.
 
@@ -52,7 +52,7 @@ pkg install cloudflared
 cloudflared tunnel --url http://127.0.0.1:3000
 ```
 
-URL thử có thể thay đổi sau mỗi lần chạy. Khi dùng lâu dài nên cấu hình hostname ổn định. Termux và đường kết nối phải còn hoạt động. Server không tự tạo tunnel. Không dùng GitHub Pages để chạy Node.js.
+URL thử có thể thay đổi sau mỗi lần chạy. Khi dùng lâu dài nên cấu hình hostname ổn định. Termux và đường kết nối phải còn hoạt động. Chạy trực tiếp node server.js không tạo tunnel; launcher start.sh ở đầu trang đã tự tạo tunnel, không cần chạy lại bước này. Không dùng GitHub Pages để chạy Node.js.
 
 ## Giao thức nhận dữ liệu
 

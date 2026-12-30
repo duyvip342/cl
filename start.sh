@@ -6,6 +6,11 @@ if [[ ! "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
   echo 'Cach dung: bash start.sh OWNER/REPO [main]' >&2
   exit 1
 fi
+export PS99_TUNNEL="${PS99_TUNNEL:-1}"
+if [[ "$PS99_TUNNEL" == 1 ]] && ! command -v cloudflared >/dev/null; then
+  command -v pkg >/dev/null || { echo 'Can cai cloudflared de tao link cong khai.' >&2; exit 1; }
+  pkg install -y cloudflared
+fi
 if ! command -v node >/dev/null || ! command -v git >/dev/null; then
   command -v pkg >/dev/null || { echo 'Can cai Node.js va Git.' >&2; exit 1; }
   pkg install -y nodejs-lts git
@@ -33,7 +38,7 @@ app="$release/app"
 [[ -f "$app/site/index.html" && -f "$app/run.mjs" ]] || {
   echo 'Repo thieu site/index.html hoac run.mjs. Hay upload ca thu muc site.' >&2; exit 1;
 }
-for file in server.js store.js enrich.js run.mjs; do node --check "$app/$file"; done
+for file in server.js store.js enrich.js run.mjs tunnel.mjs; do node --check "$app/$file"; done
 export PS99_DIR="${PS99_DIR:-$HOME/.ps99-dashboard}"
 node "$app/run.mjs" <&0 &
 runner=$!
