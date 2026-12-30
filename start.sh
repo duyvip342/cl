@@ -39,8 +39,10 @@ app="$release/app"
 [[ -f "$app/site/index.html" && -f "$app/run.mjs" ]] || {
   echo 'Repo thieu site/index.html hoac run.mjs. Hay upload ca thu muc site.' >&2; exit 1;
 }
-for file in server.js store.js enrich.js run.mjs tunnel.mjs node-runtime.mjs auto-update.mjs; do "$PS99_NODE_BIN" --check "$app/$file"; done
+for file in server.js store.js enrich.js run.mjs tunnel.mjs node-runtime.mjs auto-update.mjs public-link.mjs replace-old.mjs; do "$PS99_NODE_BIN" --check "$app/$file"; done
 export PS99_DIR="${PS99_DIR:-$HOME/.ps99-dashboard}"
+export PS99_CACHE="$cache"
+"$PS99_NODE_BIN" "$app/replace-old.mjs"
 export PS99_AUTO_UPDATE=1
 export PS99_BRANCH="$branch"
 while true; do

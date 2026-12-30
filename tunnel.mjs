@@ -1,8 +1,8 @@
 import {spawn} from 'node:child_process'
 
-export function startTunnel(port,{onUrl,onFailure,log=chunk=>process.stderr.write(chunk),spawnProcess=spawn}={}){
+export function startTunnel(port,{onUrl,onFailure,protocol='http2',log=chunk=>process.stderr.write(chunk),spawnProcess=spawn}={}){
   if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid web port')
-  const child=spawnProcess('cloudflared',['tunnel','--no-autoupdate','--protocol','http2','--url','http://127.0.0.1:'+port],{
+  const child=spawnProcess('cloudflared',['tunnel','--no-autoupdate','--protocol',protocol,'--edge-ip-version','4','--url','http://127.0.0.1:'+port],{
     stdio:['ignore','pipe','pipe']
   })
   let buffer='',announced=false

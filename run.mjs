@@ -1,5 +1,6 @@
 import {spawn} from 'node:child_process'
-import {startTunnel} from './tunnel.mjs'
+import {publicLink} from './public-link.mjs'
+import {randomUUID} from 'node:crypto'
 import {nodeCommand} from './node-runtime.mjs'
 import {prepareUpdate} from './auto-update.mjs'
 import {createInterface} from 'node:readline'
@@ -13,6 +14,8 @@ mkdirSync(dir,{recursive:true,mode:0o700})
 const lock=join(dir,'launcher.lock')
 let owned=false,child,rl,timer,stopping=false,tunnel,bootTimer
 const active=new Set()
+const instance=randomUUID()
+let tunnelClosed=true
 let updateTimer,statusTimer,serverTimer,checking=false,serverReady=false,updateRequest=false,publicUrl=''
 const updates=new AbortController()
 const app=fileURLToPath(new URL('.',import.meta.url))
@@ -32,7 +35,7 @@ try{
   const release=()=>{if(owned){owned=false;try{unlinkSync(lock)}catch{}}}
   process.on('exit',release)
   const finish=()=>{
-    if(active.size)return
+    if(active.size||!tunnelClosed)return
     clearTimeout(timer);clearTimeout(bootTimer)
     stopping=true;rl?.close();release();process.exitCode=result
   }
@@ -46,6 +49,7 @@ try{
     clearTimeout(bootTimer)
     console.log(code===75?'\nDang doi source moi...':'\nDang dung web va tunnel; du lieu acc duoc giu nguyen.')
     rl?.close()
+    if(tunnel)tunnel.stop().then(()=>{tunnelClosed=true;finish()}).catch(e=>{console.error(e.message);tunnelClosed=true;finish()})
     for(const p of active)p.kill('SIGTERM')
     timer=setTimeout(()=>{for(const p of active)p.kill('SIGKILL')},4000)
     timer.unref()
@@ -64,7 +68,7 @@ try{
   process.on('SIGINT',()=>stop())
   process.on('SIGTERM',()=>stop())
   child=watch(spawn(nodeCommand(),[fileURLToPath(new URL('./server.js',import.meta.url))],{
-    env:{...process.env,PS99_DIR:dir},stdio:['ignore','pipe','inherit']
+    env:{...process.env,PS99_DIR:dir,PS99_INSTANCE:instance},stdio:['ignore','pipe','inherit']
   }))
   serverTimer=setTimeout(()=>{console.error('Web khong khoi dong trong 20 giay.');stop(1)},20000)
   let serverOutput=''
@@ -92,6 +96,7 @@ try{
             console.log('Da kiem tra source moi '+candidate.next.slice(0,7)+'. Dang cap nhat...')
             updateRequest=true
             const closed=[...active].map(p=>new Promise(resolve=>p.once('close',resolve)))
+            if(tunnel)closed.push(tunnel.done)
             stop(75)
             await Promise.all(closed)
             await candidate.apply()
@@ -103,24 +108,26 @@ try{
       }
     }
     if(tunnel||process.env.PS99_TUNNEL!=='1')return
-    console.log('Dang tao link HTTPS; vui long doi...')
-    try{
-      tunnel=watch(startTunnel(port,{
-        log:chunk=>{if(/\bERR\b|\bWRN\b/.test(chunk.toString()))process.stderr.write(chunk)},
-        onUrl:url=>{publicUrl=url;clearTimeout(bootTimer);console.log('\nLINK WEB MO TREN MAY KHAC: '+url+'\nDang nhap: admin (dung password trong credentials.json).\n')},
-        onFailure:()=>stop(1)
-      }))
-      bootTimer=setTimeout(()=>{console.error('Khong tao duoc link trong 90 giay. Hay kiem tra mang va chay lai.');stop(1)},90000)
-      bootTimer.unref()
-    }catch(e){console.error(e.message);stop(1)}
+    console.log('Web local da chay. Dang kiem tra link tu ben ngoai, chua can mo trinh duyet...')
+    tunnelClosed=false
+    tunnel=publicLink(port,instance,{
+      onReady:url=>{publicUrl=url;console.log('\n========== WEB DA SAN SANG ==========\n'+url+'\nDa kiem tra HTTPS thanh cong. Dang nhap bang admin.\nl + Enter: hien lai link | a + Enter: dung\n')},
+      onLost:()=>{publicUrl='';console.log('Link dang mat ket noi; dang tu phuc hoi...')}
+    })
+    tunnel.done.catch(e=>{console.error(e.message);stop(1)})
+
   })
   rl=createInterface({input:process.stdin,terminal:false})
   rl.on('line',line=>{
     const key=line.trim().toLowerCase()
     if(key==='a')stop()
     if(key==='l')console.log('\nLINK WEB:\n'+(publicUrl||'Dang cho Cloudflare tao link...')+'\n')
+    if(key==='p'){
+      try{console.log('\nUsername: admin\nPassword: '+JSON.parse(readFileSync(join(dir,'credentials.json'),'utf8')).password+'\nKhong chia se anh chua mat khau nay.\n')}
+      catch{console.error('Chua doc duoc mat khau.')}
+    }
   })
   rl.on('close',()=>{process.stdin.destroy();if(!stopping)stop()})
-  console.log('a + Enter: dung | l + Enter: hien link | Ctrl+C: dung')
+  console.log('a + Enter: dung | l + Enter: hien link | p + Enter: xem mat khau rieng')
 }catch(e){console.error(e.message);process.exitCode=1;if(owned)try{unlinkSync(lock)}catch{}}
 

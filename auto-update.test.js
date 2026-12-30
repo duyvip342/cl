@@ -14,7 +14,7 @@ test('actual local Git update: unchanged, validate, apply and reject broken cand
   await mkdir(source)
   const git=async(cwd,...args)=>(await exec('git',['-C',cwd,...args])).stdout.trim()
   await git(source,'init','-b','main')
-  for(const f of ['run.mjs','auto-update.mjs','node-runtime.mjs','tunnel.mjs','server.js','store.js','enrich.js','catalog.js'])await cp(new URL('./'+f,import.meta.url),join(source,f))
+  for(const f of ['replace-old.mjs','public-link.mjs','run.mjs','auto-update.mjs','node-runtime.mjs','tunnel.mjs','server.js','store.js','enrich.js','catalog.js'])await cp(new URL('./'+f,import.meta.url),join(source,f))
   await mkdir(join(source,'site'))
   await writeFile(join(source,'site/index.html'),'<html>v1</html>')
   const commit=async msg=>{await git(source,'add','.');await git(source,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m',msg)}

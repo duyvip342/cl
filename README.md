@@ -1,5 +1,11 @@
 # Một lệnh chạy web công khai và tự cập nhật
 
+Bản hiện tại chỉ công bố link sau khi HTTPS `/api/health` trả đúng mã ngẫu nhiên của phiên web này. Có URL nhưng DNS chưa hoạt động sẽ không được báo sẵn sàng. Không truy cập được trong 90 giây hoặc tunnel ngắt: tự tạo lại, luân phiên HTTP2/QUIC và dùng IPv4. Sau khi sẵn sàng, kiểm tra lại mỗi 30 giây, lỗi liên tiếp 3 lần thì tự phục hồi. Giữ web local và updater chạy trong lúc thử lại.
+
+Lệnh khởi động tự dừng dashboard cũ nếu xác minh đúng PID và script thuộc cache của launcher. Không dừng chương trình khác hoặc xóa dữ liệu. Gõ `l` rồi Enter để xem link **đã kiểm tra**; gõ `p` rồi Enter để xem password riêng (không chia sẻ ảnh này), username admin. Gõ `a` rồi Enter để dừng tất cả. Không cần chạy lệnh kiểm tra bằng tay.
+
+Mạng hoặc Cloudflare không truy cập được thì launcher tiếp tục chờ/thử lại, không thể bảo đảm kết nối bên ngoài luôn hoạt động. Mã đã test local và ghi rõ giới hạn kiểm tra; không coi test trên PC là kết quả trên Android.
+
 ```sh
 pkg update -y && pkg install -y nodejs-lts git curl cloudflared && curl -fsSL "https://raw.githubusercontent.com/duyvip342/cl/main/start.sh" -o "$TMPDIR/ps99-start.sh" && bash "$TMPDIR/ps99-start.sh" duyvip342/cl main
 ```

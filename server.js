@@ -58,6 +58,7 @@ export function makeServer(dir,{online=true}={}){
     }
     try{
       const path=req.url.split('?')[0]
+      if(path==='/api/health'&&req.method==='GET')return reply(200,{ok:true,instance:process.env.PS99_INSTANCE||'standalone'})
       if(path==='/api/report'){
         requireValid(req.method==='POST','POST only',405)
         requireValid(same(req.headers.authorization,'Bearer '+writeToken),'Invalid write token',401)

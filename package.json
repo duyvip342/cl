@@ -10,7 +10,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build --outDir site",
     "start": "node server.js",
-    "test": "node --test --test-timeout=30000 server.test.js launcher.test.js tunnel.test.js auto-update.test.js"
+    "test": "node --test --test-timeout=30000 server.test.js launcher.test.js tunnel.test.js auto-update.test.js public-link.test.js"
   },
   "type": "module",
   "engines": {

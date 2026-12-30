@@ -21,7 +21,7 @@ export async function prepareUpdate(app,branch='main',signal){
   }
   try{
     await git('worktree','add','--quiet','--detach',stage,next);attached=true
-    for(const name of ['run.mjs','auto-update.mjs','node-runtime.mjs','tunnel.mjs','server.js','store.js','enrich.js','catalog.js']){
+    for(const name of ['replace-old.mjs','public-link.mjs','run.mjs','auto-update.mjs','node-runtime.mjs','tunnel.mjs','server.js','store.js','enrich.js','catalog.js']){
       await exec(nodeCommand(),['--check',join(stage,name)],{timeout:10000,signal})
     }
     const html=await readFile(join(stage,'site/index.html'),'utf8')
