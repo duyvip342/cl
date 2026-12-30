@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "@fontsource/fredoka": "^6.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build --outDir site",
+    "start": "node server.js",
+    "test": "node --test --test-timeout=20000 server.test.js launcher.test.js"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

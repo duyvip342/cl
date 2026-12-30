@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+repo=${1:-}
+branch=${2:-main}
+if [[ ! "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+  echo 'Cach dung: bash start.sh OWNER/REPO [main]' >&2
+  exit 1
+fi
+if ! command -v node >/dev/null || ! command -v git >/dev/null; then
+  command -v pkg >/dev/null || { echo 'Can cai Node.js va Git.' >&2; exit 1; }
+  pkg install -y nodejs-lts git
+fi
+node -e 'const [a,b]=process.versions.node.split(".").map(Number); if(a<22 || (a===22&&b<12))process.exit(1)' || {
+  echo 'Can Node.js 22.12 tro len. Hay cap nhat nodejs-lts.' >&2; exit 1;
+}
+cache="${TMPDIR:-$HOME/.cache}/ps99-launch"
+mkdir -p "$cache"
+release=$(mktemp -d "$cache/release.XXXXXXXX")
+runner=''
+cleanup() {
+  if [[ -n "$runner" ]] && kill -0 "$runner" 2>/dev/null; then
+    kill -TERM "$runner" 2>/dev/null || true
+    wait "$runner" 2>/dev/null || true
+  fi
+  rm -rf -- "$release"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+echo 'Dang lay source moi nhat tu GitHub...'
+git clone --quiet --depth 1 --single-branch --branch "$branch" "https://github.com/$repo.git" "$release/app"
+app="$release/app"
+[[ -f "$app/site/index.html" && -f "$app/run.mjs" ]] || {
+  echo 'Repo thieu site/index.html hoac run.mjs. Hay upload ca thu muc site.' >&2; exit 1;
+}
+for file in server.js store.js enrich.js run.mjs; do node --check "$app/$file"; done
+export PS99_DIR="${PS99_DIR:-$HOME/.ps99-dashboard}"
+node "$app/run.mjs" <&0 &
+runner=$!
+wait "$runner"

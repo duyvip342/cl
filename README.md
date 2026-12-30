@@ -1,0 +1,104 @@
+# Chạy/cập nhật bằng một lệnh Termux
+
+Upload **nội dung** thư mục này lên gốc repo GitHub public của bạn, bao gồm `site/`, `public/`, `start.sh`, `run.mjs` và các file nguồn. Không upload node_modules hoặc dữ liệu acc.
+
+Thay `OWNER/REPO` bằng repo thực tế ở cả hai vị trí dưới đây, nhánh mặc định `main`:
+
+```sh
+pkg install -y nodejs-lts git curl && curl -fsSL "https://raw.githubusercontent.com/OWNER/REPO/main/start.sh" -o "$TMPDIR/ps99-start.sh" && bash "$TMPDIR/ps99-start.sh" OWNER/REPO main
+```
+
+Mỗi lần chạy lệnh: tải launcher, clone source mới từ GitHub vào thư mục tạm, rồi chạy bản đã build trong `site/`. Không cần npm install trên điện thoại. Nếu tải thất bại, lệnh dừng, không âm thầm chạy bản cũ. Giao diện sửa trên PC phải được build lại và upload cả site.
+
+**Dừng:** gõ `a` rồi Enter ngay trong Termux đang chạy. Ctrl+C cũng dừng. Launcher dừng tiến trình web, giải phóng lock và dọn source tạm. Không có nút dừng trên web. Không cần xóa/cài lại Termux. Nếu mở thêm launcher khi một bản đang chạy cùng thư mục dữ liệu, bản thứ hai sẽ báo lỗi thay vì chạy chồng.
+
+**Chạy lại:** dùng lại chính lệnh trên để lấy source mới. Dữ liệu và khóa vẫn ở `~/.ps99-dashboard/`, dùng tiếp định dạng cũ, không xóa hoặc reset. Đổi máy thì dữ liệu không tự đồng bộ: cần sao lưu/chuyển thư mục này riêng. Đừng xóa thư mục đó hoặc dữ liệu ứng dụng Termux. Biến PS99_DIR nếu dùng cần trỏ tới nơi lưu cố định ngoài source.
+
+Mở http://127.0.0.1:3000. Username admin; mật khẩu đọc tại `~/.ps99-dashboard/credentials.json` trên thiết bị riêng. Không đưa file này lên GitHub. Server chỉ phục vụ web trên máy đang chạy; truy cập từ máy khác vẫn cần HTTPS tunnel như hướng dẫn bên dưới. Launcher không quản lý tunnel khởi chạy riêng hoặc dừng script Roblox từ xa.
+
+Giới hạn: dành cho Termux Android hỗ trợ các gói nodejs-lts/git/curl; không thể bảo đảm chạy trên mọi thiết bị hoặc khi Android đã tắt Termux. Bản này đã kiểm tra local trên Windows, chưa chạy trên điện thoại Termux.
+
+---
+
+# PS99 Dashboard
+
+Web cá nhân chạy trên Termux bằng Node.js. Script tự quyết định mục cần gửi và chu kỳ gửi. Server lưu một file JSON cho mỗi username, tự phân loại kho, cộng số lượng, tính bảng xếp hạng và trả dữ liệu cho trình duyệt. Không có script Roblox trong repo.
+
+## Chạy bản có sẵn
+
+Giữ cả thư mục `site/` khi đưa lên GitHub. Sau khi tải repo về thư mục riêng của Termux, mở thư mục có `server.js`. Cài Node.js LTS một lần nếu máy chưa có.
+
+```sh
+pkg install nodejs-lts
+node server.js
+```
+
+Nếu có npm, `npm start` cũng chạy được. Bản dựng sẵn dùng Node.js 22.12+ và không cần cài thư viện chạy server. Chỉ chạy một tiến trình server cho mỗi thư mục dữ liệu.
+
+Mở http://127.0.0.1:3000 trên máy chạy server. Lần đầu, server tự tạo hai khóa ngẫu nhiên. Mở một phiên Termux khác để đọc trên máy riêng.
+
+```sh
+cat ~/.ps99-dashboard/credentials.json
+```
+
+- Đăng nhập bằng username `admin` và giá trị `password`.
+- Chỉ script dùng `writeToken`. Ai có khóa này có thể ghi đè dữ liệu mọi acc. Không đưa khóa vào GitHub, ảnh chụp, URL hay code công khai.
+- Không cần mật khẩu hay cookie Roblox. Chỉ gửi dữ liệu bạn muốn thống kê.
+- Dữ liệu ở `~/.ps99-dashboard/accounts/<username-viết-thường>.json`. Sao lưu thư mục này riêng. Đổi biến môi trường `PS99_DIR` để chọn nơi lưu khác, nên đặt ngoài repo.
+- Server chỉ lắng nghe trên loopback. Để mở từ máy khác, cần đường HTTPS trỏ đến cổng 3000. Không mở cổng HTTP trực tiếp ra Internet. Ví dụ dùng [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/) để thử trong phiên Termux thứ hai nếu máy hỗ trợ cloudflared.
+
+```sh
+pkg install cloudflared
+cloudflared tunnel --url http://127.0.0.1:3000
+```
+
+URL thử có thể thay đổi sau mỗi lần chạy. Khi dùng lâu dài nên cấu hình hostname ổn định. Termux và đường kết nối phải còn hoạt động. Server không tự tạo tunnel. Không dùng GitHub Pages để chạy Node.js.
+
+## Giao thức nhận dữ liệu
+
+Gửi `POST /api/report` với `Content-Type: application/json` và `Authorization: Bearer <writeToken>`. Ví dụ tối thiểu gửi hai chỉ số bất kỳ. Tên chỉ số trùng nhau được cộng trên trang Statistics, giá trị từng acc ở Account.
+
+```json
+{"user":"YourUsername","stats":{"Diamonds":12500,"Keys":7}}
+```
+
+Ví dụ chỉ cập nhật nhóm Pet và Potion, giữ nguyên Item và Enchant.
+
+```json
+{
+  "user":"YourUsername",
+  "groups":{
+    "Pet":[{"name":"Huge Cosmic Axolotl","qty":2,"variant":"Normal"}],
+    "Potion":[{"name":"Coins","level":2,"qty":4}]
+  },
+  "hugeTotal":12
+}
+```
+
+- Chỉ bắt buộc `user` hoặc `name` là username Roblox. Tài khoản được nhận diện không phân biệt hoa thường. Trường lạ ngoài hợp đồng sẽ bị bỏ qua.
+- `stats` là bảng tối đa 64 chỉ số số học. Mỗi lần gửi thay cả bảng stats của acc đó. Bỏ qua trường này nếu muốn giữ bảng cũ. Không gửi số tăng thêm thay cho số hiện tại.
+- `groups` nhận các khóa Pet, Potion, Enchant, Item. Mỗi nhóm có mặt thay trọn nhóm đó. Gửi mảng rỗng để xóa riêng nhóm. Không gửi đồng thời `groups` và `items`.
+- `items` là cách thay toàn bộ kho. Ví dụ `{"user":"YourUsername","items":[{"class":"Huge","name":"Cat","qty":2}]}`. Dùng `type` hoặc `class` cho từng dòng. Huge, Titanic, Gargantuan được hiểu là Pet. Class khác ngoài bốn nhóm được đưa vào Item. Gửi `items: []` sẽ xóa toàn bộ kho acc đó.
+- Mỗi dòng có `name`, `qty` mặc định 1. Có thể kèm `size`, `variant`, `level` dạng số, `rarity`, `category`, `power`, `rap` mỗi đơn vị và `id` là ID ảnh Roblox nếu biết. Không gửi file ảnh. Các biến thể pet gồm Normal, Golden, Rainbow, Shiny, Shiny Golden và Shiny Rainbow. Tối đa 5.000 dòng/acc và 2 MiB/bản tin.
+- `sentAt` tùy chọn, là thời gian Unix mili giây. Nếu bỏ qua, server dùng giờ nhận. Gửi kèm thời gian để tránh bản cũ ghi đè bản mới. Mỗi bản phải mới hơn lần trước của cùng acc.
+- `hugeTotal` tùy chọn, là bộ đếm tích lũy Huge cày được. Lần đầu làm mốc. Huge/h cộng phần tăng giữa các báo cáo trong 60 phút vừa qua theo giờ nhận. Nếu giảm coi như đặt lại mốc. Độ chính xác phụ thuộc tần suất gửi. Không suy ra từ giao dịch hay tổng số pet đang sở hữu.
+- Có thể gửi `displayName`, `rank`, `joined`. Thiếu RAP hoặc Huge/h thì bảng tương ứng chờ dữ liệu. RAP Top cộng giá trị các pet có giá.
+- Thành công trả 200. Lỗi 400 sai nội dung, 401 sai khóa, 409 bản tin trùng hoặc cũ, 413 quá lớn, 415 sai Content-Type. Bản ghi bị từ chối không thay thế file cũ.
+- `GET /api/state` dùng tài khoản xem web. Web kiểm tra thay đổi mỗi 5 giây. Cài đặt bộ lọc chỉ lưu trong trình duyệt và không điều khiển script.
+
+## Tra ảnh và RAP
+
+Username được gửi đến API công khai Roblox để tra user ID và avatar. Danh mục BIG Games hỗ trợ Pets, MiscItems, Enchants, Potions. Ảnh và giá có thể đến sau dữ liệu, dùng ảnh nhóm khi chưa tìm được. Tên ngoài danh mục hoặc biến thể đặc biệt có thể cần ID ảnh và RAP từ script. Đặt `PS99_OFFLINE=1` để tắt mọi tra cứu bên ngoài của backend. Mã nguồn tham khảo [Roblox Users](https://create.roblox.com/docs/cloud/reference/domains/users), [Roblox Thumbnails](https://create.roblox.com/docs/cloud/reference/domains/thumbnails) và [BIG Games API](https://github.com/BIG-Games-LLC/ps99-public-api-docs).
+
+## Phát triển
+
+```sh
+npm ci
+npm run build
+npm test
+npm start
+```
+
+Chạy build trên PC sau khi sửa React và cập nhật cả `site/` trên GitHub. `npm run dev` tại cổng 5173 chỉ xem giao diện trống. Dùng cổng 3000 để kiểm tra dữ liệu. Bộ test dùng thư mục tạm và không gửi dữ liệu thật.
+
+Ảnh game thuộc chủ sở hữu tương ứng. Một số biểu tượng giao diện lấy từ Everline theo mẫu thiết kế. Kiểm tra quyền phân phối ảnh trước khi công khai repo. Các giấy phép thư viện đi kèm trong THIRD_PARTY.txt.

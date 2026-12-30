@@ -1,0 +1,82 @@
+.person{width:24px;height:24px}
+.page-title{
+  height:54px;margin:0 6px;gap:13px;border:none;color:white;font-size:31px;
+  text-shadow:0 2px 3px #080415,0 0 5px #0c031b
+}
+.page-title svg{width:48px;height:48px;filter:drop-shadow(0 2px 2px #05020ccc)}
+#root:has(.workspace):after{mask-image:linear-gradient(#0004,#000 38%);opacity:.15}
+.workspace{
+  gap:0;background:linear-gradient(160deg,#ffffff19,transparent 48%),#32284d82;
+  box-shadow:inset 0 0 0 1px #cbb9ff24;font-weight:700
+}
+.workspace{grid-template-columns:clamp(188px,24vw,300px) minmax(0,1fr)}
+.workspace aside{padding:14px 12px;gap:8px;box-shadow:inset -1px 0 #cbb9ff24;background:#100c2244}
+.workspace aside button{
+  height:50px;padding:0 11px;gap:9px;color:#eef4fa;
+  border:2px solid #30363f;background:#101a1d;border-radius:14px;text-shadow:none
+}
+.workspace aside button[aria-pressed=true]{
+  background:#222936;border-color:#ac91ff;box-shadow:inset 0 -3px #9f82ee
+}
+.workspace aside .ps99{width:28px}
+.workspace-content{padding:24px;min-width:0}
+.profile-card{border-radius:18px}
+.identity{display:flex;gap:18px;align-items:center;padding:20px 22px}
+.portrait{
+  width:82px;height:82px;flex:none;background:#292436;
+  border:3px solid #ae70ff;border-radius:50%;overflow:hidden
+}
+.portrait img{padding:4px}
+.bio{font-size:13px;line-height:20px;color:#a0aeb7}
+.bio h2{font-size:28px;line-height:37px;margin:4px 0;color:#f1eeff}
+.inventory{
+  flex:none;margin-left:auto;height:39px;background:#a68aff;color:white;font-size:13px;
+  padding:0 14px;border:0;border-radius:5px;cursor:pointer
+}
+@media(max-width:950px){
+ .workspace-content{padding:14px}
+ .identity{padding:16px;gap:12px}
+ .portrait{height:64px;width:64px}
+ .bio h2{font-size:23px;line-height:29px}
+}
+@media(max-width:780px){
+ .workspace{grid-template-columns:150px minmax(0,1fr)}
+ .workspace aside{padding:10px 7px}
+ .identity{display:grid;grid-template-columns:auto 1fr}
+ .inventory{grid-column:1/-1;margin:0;height:34px}
+ .page-title{font-size:25px;height:40px;gap:9px}
+ .page-title svg{width:36px;height:36px}
+}
+@media(max-width:575px){
+ .workspace{grid-template-columns:clamp(76px,21vw,92px) minmax(0,1fr)}
+ .workspace aside{padding:7px 4px}
+ .workspace aside button{height:64px;gap:3px;padding:0}
+ .workspace-content{padding:7px}
+ .identity{display:flex;flex-direction:column;text-align:center;padding:14px 8px;gap:7px}
+ .bio{font-size:12px}
+ .person{width:19px;height:19px}
+}
+
+
+header{height:60px;padding:4px 10px;border-radius:18px;background:linear-gradient(#302462f5,#1b143cf5)}
+nav{background:#00000038;padding:4px;gap:2px;border-radius:999px;box-shadow:inset 0 0 0 1px #cdbcff1c}
+nav button{width:auto;height:40px;border:0;gap:3px;padding:3px 9px 3px 4px;border-radius:999px;font-size:16px;font-weight:700}
+nav button[aria-pressed=true]{
+  background:linear-gradient(#b388ffbf,#6a35f2b3);
+  box-shadow:inset 0 1px #fff6,0 0 0 1px #cdbcff59,0 8px 20px -12px #8b5cff;
+  text-shadow:0 1px 3px black,0 0 3px black
+}
+nav .tab-art,nav .person{width:30px;height:30px;flex:none}
+.page-title .tab-art,.page-title .person{width:52px;height:52px}
+.inventory .ps99{width:17px}
+@media(max-width:575px){
+ header{padding:3px;height:52px}
+ nav button{font-size:14px;height:35px;padding:2px 5px;gap:2px}
+ nav .tab-art,nav .person{width:23px;height:23px}
+ .page-title .tab-art,.page-title .person{width:38px;height:38px}
+}
+
+
+.account-stats{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px}
+.account-stats span{padding:6px 10px;background:#17102b99;border-radius:10px;overflow-wrap:anywhere}
+.account-stats b{color:#98eafa;margin-left:6px}

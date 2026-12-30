@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.env*
+.ps99-dashboard/
+credentials.json
+accounts/
+*.zip
+SOURCE.txt
