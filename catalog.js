@@ -64,10 +64,11 @@ export function stacks(rows){
   const map=new Map()
   for(const row of rows){
     const key=[row.sourceClass??row.category??row.type,row.itemId??row.name,row.size,row.level,row.variant,row.rarity].join('/')
-    if(!map.has(key))map.set(key,{...row,key,qty:0,owners:new Set()})
+    if(!map.has(key))map.set(key,{...row,key,qty:0,owners:new Set(),ownerQuantities:new Map()})
     const stack=map.get(key)
     stack.qty+=row.qty
     stack.owners.add(row.player)
+    stack.ownerQuantities.set(row.player,(stack.ownerQuantities.get(row.player)||0)+row.qty)
   }
   return [...map.values()]
 }

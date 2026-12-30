@@ -54,6 +54,13 @@ test('HTTP permissions, full reports, partial updates, persistence and dashboard
   const store=createStore(data)
   assert.equal(store.list().find(a=>a.name==='Alpha').items.length,2)
   assert.equal(store.list(Date.now()+3601000)[0].hugePerHour,0)
+  assert.equal((await fetch(base+'/api/accounts/Alpha',{method:'DELETE'})).status,401)
+  assert.equal((await fetch(base+'/api/accounts/Alpha',{method:'DELETE',headers:{authorization:auth}})).status,200)
+  assert.deepEqual(readdirSync(data),['beta.json'])
+  assert.equal((await post({user:'Alpha',sentAt:report.sentAt-1000,groups:{Pet:[{name:'Huge Dog',qty:1}]}})).status,200)
+  const revived=(await (await get('/api/state')).json()).find(a=>a.name==='Alpha')
+  assert.equal(revived.items.length,1)
+  assert.equal(revived.stats,undefined)
 })
 test('100 accounts, repeated updates and group clearing',t=>{
   const store=createStore(temp(t)),now=Date.now()

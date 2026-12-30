@@ -80,3 +80,25 @@ nav .tab-art,nav .person{width:30px;height:30px;flex:none}
 .account-stats{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px}
 .account-stats span{padding:6px 10px;background:#17102b99;border-radius:10px;overflow-wrap:anywhere}
 .account-stats b{color:#98eafa;margin-left:6px}
+
+.bio{min-width:0;font-weight:600}
+.bio h2{font-weight:700;overflow-wrap:anywhere;font-synthesis:none}
+.profile-meta,.report-selection{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;font-weight:500;line-height:1.6}
+.report-selection{margin:0 22px 18px;padding:12px 14px;border:1px solid #cdbcff22;border-radius:12px;background:#100c2244;overflow-wrap:anywhere}
+.report-selection summary{cursor:pointer;font-weight:600;color:#d6c8ff}
+.report-selection p{margin:3px 0 10px}
+.presence-bar{--presence:#9b91b3;display:flex;align-items:center;gap:10px;width:fit-content;margin:8px 0 10px;padding:5px 12px;border:1px solid #cdbcff29;border-radius:99px;background:#100c2299;color:var(--presence);font-size:12px;font-weight:600;line-height:18px}
+.presence-bar.online{--presence:#78e6ad}
+.presence-bar.offline{--presence:#eb8e9b}
+.presence-dots{display:flex;gap:5px;align-items:center}
+.presence-dots i{display:block;width:6px;height:6px;border-radius:50%;background:var(--presence);opacity:.45}
+.online .presence-dots i{opacity:1;box-shadow:0 0 7px #78e6ad99}
+.online .presence-dots i:nth-child(2n){box-shadow:0 0 9px #78e6adcc}
+.offline .presence-dots i{opacity:.55}
+.profile-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-left:auto;flex:none}
+.profile-actions .inventory{margin:0}
+.delete-account{color:#ffadb8;background:#ad315024;border:1px solid #ed78964d;padding:8px 12px;font-size:13px}
+.delete-account:hover{background-color:#ad315044}
+button:disabled{opacity:.55;cursor:wait}
+@media(max-width:780px){.profile-actions{grid-column:1/-1;margin:0;flex-direction:row;flex-wrap:wrap}.profile-actions button{flex:1;min-height:36px}}
+@media(max-width:575px){.presence-bar{margin:8px auto}.profile-actions{width:100%;flex-direction:column}.report-selection{margin:0 8px 12px}}

@@ -71,6 +71,10 @@ export function makeServer(dir,{online=true}={}){
         res.setHeader('WWW-Authenticate','Basic realm="Inventory"')
         return reply(401,{error:'Login required'})
       }
+      if(path.startsWith('/api/accounts/')&&req.method==='DELETE'){
+        store.remove(decodeURIComponent(path.slice('/api/accounts/'.length)))
+        invalidate();reply(200,{ok:true});return
+      }
       requireValid(req.method==='GET','GET only',405)
       if(path==='/api/state'){
         if(Date.now()>=expires){

@@ -27,6 +27,7 @@ test('different pet IDs and sizes sharing an icon never merge; same ID stacks ac
   ])
   assert.equal(result.length,2)
   assert.equal(result.find(r=>r.size==='Huge').qty,12)
+  assert.deepEqual([...result.find(r=>r.size==='Huge').ownerQuantities],[['A',10],['M',2]])
   assert.equal(result.find(r=>r.size==='Titanic').qty,3)
 })
 test('enabled fields strict, disabled fields blank allowed, web filters independently',()=>{

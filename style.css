@@ -2,6 +2,7 @@
 html{overflow-y:scroll;scrollbar-gutter:stable;scrollbar-color:#7761b0 #110c23}
 .scroll-list{scrollbar-gutter:stable}
 body{color:#f1efff;font:600 16px Fredoka,sans-serif;min-height:100dvh}
+body{font-synthesis:none}
 #root{
   --edge:clamp(10px,1.15vw,20px);
   --gap:clamp(10px,1vw,16px);
@@ -77,6 +78,14 @@ h1 svg{color:#c8abff}
 
 
 main.no-accounts{display:flex;flex:none;flex-direction:column;align-items:center;text-align:center;padding:42px 16px}
+.dashboard-dialog{position:fixed;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 40px);padding:20px;color:#eee9ff;background:linear-gradient(145deg,#302149,#19132e);border:1px solid #b89be766;border-radius:18px;box-shadow:0 24px 80px #0009;font:500 14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto}
+.dashboard-dialog::backdrop{background:#05030cb8;backdrop-filter:blur(4px)}
+.dialog-heading,.dialog-actions{display:flex;align-items:center;gap:12px}
+.dialog-heading h2{font-family:Fredoka,sans-serif;font-size:23px;margin:0;font-weight:600}
+.dialog-heading>button{margin-left:auto;width:32px;height:32px;flex:none}
+.dialog-actions{justify-content:flex-end;margin-top:20px}
+.dialog-actions button{min-height:38px;padding:8px 14px}
+.dialog-error{color:#ffadb8}
 .no-accounts .person{width:48px;height:48px}
 .no-accounts h1{margin:10px 0 6px;height:auto;border:0}
 .no-accounts p,.no-players{color:#c9c3df;font-size:14px;text-align:center;margin:8px}

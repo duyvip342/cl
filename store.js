@@ -1,6 +1,6 @@
 import {captureReport} from './reporting.js'
 import {reportPresence} from './reporting.js'
-import {mkdirSync,readFileSync,writeFileSync,renameSync,readdirSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync,renameSync,readdirSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {types,sizes,classes} from './catalog.js'
 
@@ -98,6 +98,12 @@ export function createStore(dir){
       renameSync(file+'.tmp',file)
       accounts.set(key,acc)
       return acc.receivedAt
+    },
+    remove(name){
+      requireValid(validName(name),'Invalid Roblox username')
+      const key=name.toLowerCase()
+      rmSync(join(dir,key+'.json'),{force:true})
+      accounts.delete(key)
     },
     list(now=Date.now()){
       return Array.from(accounts.values(),({history,hugeTotal,...acc})=>({
