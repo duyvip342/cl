@@ -1,5 +1,6 @@
 import {spawn} from 'node:child_process'
 import {startTunnel} from './tunnel.mjs'
+import {nodeCommand} from './node-runtime.mjs'
 import {createInterface} from 'node:readline'
 import {mkdirSync,openSync,closeSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs'
 import {homedir} from 'node:os'
@@ -54,7 +55,7 @@ try{
   }
   process.on('SIGINT',()=>stop())
   process.on('SIGTERM',()=>stop())
-  child=watch(spawn(process.execPath,[fileURLToPath(new URL('./server.js',import.meta.url))],{
+  child=watch(spawn(nodeCommand(),[fileURLToPath(new URL('./server.js',import.meta.url))],{
     env:{...process.env,PS99_DIR:dir},stdio:['ignore','pipe','inherit']
   }))
   let serverOutput=''

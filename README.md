@@ -102,3 +102,7 @@ npm start
 Chạy build trên PC sau khi sửa React và cập nhật cả `site/` trên GitHub. `npm run dev` tại cổng 5173 chỉ xem giao diện trống. Dùng cổng 3000 để kiểm tra dữ liệu. Bộ test dùng thư mục tạm và không gửi dữ liệu thật.
 
 Ảnh game thuộc chủ sở hữu tương ứng. Một số biểu tượng giao diện lấy từ Everline theo mẫu thiết kế. Kiểm tra quyền phân phối ảnh trước khi công khai repo. Các giấy phép thư viện đi kèm trong THIRD_PARTY.txt.
+
+## Termux bad ELF magic
+
+Launcher lấy PS99_NODE_BIN từ command -v node và dùng lại đường dẫn đó để chạy server. Không tái dùng process.execPath khi nó trỏ tới linker/linker64 của Android. Nếu bản cũ đã thoát với bad ELF magic, chạy lại lệnh ở đầu trang để tải bản sửa, không xóa thư mục dữ liệu.

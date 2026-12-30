@@ -15,7 +15,8 @@ if ! command -v node >/dev/null || ! command -v git >/dev/null; then
   command -v pkg >/dev/null || { echo 'Can cai Node.js va Git.' >&2; exit 1; }
   pkg install -y nodejs-lts git
 fi
-node -e 'const [a,b]=process.versions.node.split(".").map(Number); if(a<22 || (a===22&&b<12))process.exit(1)' || {
+export PS99_NODE_BIN="$(command -v node)"
+"$PS99_NODE_BIN" -e 'const [a,b]=process.versions.node.split(".").map(Number); if(a<22 || (a===22&&b<12))process.exit(1)' || {
   echo 'Can Node.js 22.12 tro len. Hay cap nhat nodejs-lts.' >&2; exit 1;
 }
 cache="${TMPDIR:-$HOME/.cache}/ps99-launch"
@@ -38,8 +39,8 @@ app="$release/app"
 [[ -f "$app/site/index.html" && -f "$app/run.mjs" ]] || {
   echo 'Repo thieu site/index.html hoac run.mjs. Hay upload ca thu muc site.' >&2; exit 1;
 }
-for file in server.js store.js enrich.js run.mjs tunnel.mjs; do node --check "$app/$file"; done
+for file in server.js store.js enrich.js run.mjs tunnel.mjs node-runtime.mjs; do "$PS99_NODE_BIN" --check "$app/$file"; done
 export PS99_DIR="${PS99_DIR:-$HOME/.ps99-dashboard}"
-node "$app/run.mjs" <&0 &
+"$PS99_NODE_BIN" "$app/run.mjs" <&0 &
 runner=$!
 wait "$runner"

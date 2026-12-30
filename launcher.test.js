@@ -5,13 +5,23 @@ import {mkdtempSync,readFileSync,existsSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {once} from 'node:events'
+import {nodeCommand} from './node-runtime.mjs'
+
+test('Android linker execPath is never reused as the Node interpreter',()=>{
+  const linker='/apex/com.android.runtime/bin/linker64'
+  assert.equal(nodeCommand({PS99_NODE_BIN:'/data/data/com.termux/files/usr/bin/node'},'android',linker),'/data/data/com.termux/files/usr/bin/node')
+  assert.equal(nodeCommand({},'android',linker),'node')
+  assert.equal(nodeCommand({},'linux',linker),'node')
+  assert.equal(nodeCommand({},'linux','/system/bin/linker'),'node')
+  assert.equal(nodeCommand({},'win32','C:\\Program Files\\nodejs\\node.exe'),'C:\\Program Files\\nodejs\\node.exe')
+})
 
 test('a stops server; restart keeps accounts and credentials; duplicate launch rejected',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'ps99-launch-test-'))
   const children=[]
   t.after(()=>{for(const p of children)if(p.exitCode===null)p.kill();rmSync(dir,{recursive:true,force:true})})
   async function launch(){
-    const p=spawn(process.execPath,['run.mjs'],{env:{...process.env,PS99_DIR:dir,PS99_OFFLINE:'1',PORT:'0'},stdio:['pipe','pipe','pipe']})
+    const p=spawn(process.execPath,['run.mjs'],{env:{...process.env,PS99_NODE_BIN:process.execPath,PS99_TUNNEL:'0',PS99_DIR:dir,PS99_OFFLINE:'1',PORT:'0'},stdio:['pipe','pipe','pipe']})
     children.push(p)
     let output=''
     const ready=new Promise((resolve,reject)=>{
