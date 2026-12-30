@@ -2,10 +2,10 @@
 
 Upload **nội dung** thư mục này lên gốc repo GitHub public của bạn, bao gồm `site/`, `public/`, `start.sh`, `run.mjs` và các file nguồn. Không upload node_modules hoặc dữ liệu acc.
 
-Thay `OWNER/REPO` bằng repo thực tế ở cả hai vị trí dưới đây, nhánh mặc định `main`:
+Thay `duyvip342/cl` bằng repo thực tế ở cả hai vị trí dưới đây, nhánh mặc định `main`:
 
 ```sh
-pkg install -y nodejs-lts git curl && curl -fsSL "https://raw.githubusercontent.com/OWNER/REPO/main/start.sh" -o "$TMPDIR/ps99-start.sh" && bash "$TMPDIR/ps99-start.sh" OWNER/REPO main
+pkg install -y nodejs-lts git curl && curl -fsSL "https://raw.githubusercontent.com/duyvip342/cl/main/start.sh" -o "$TMPDIR/ps99-start.sh" && bash "$TMPDIR/ps99-start.sh" duyvip342/cl main
 ```
 
 Mỗi lần chạy lệnh: tải launcher, clone source mới từ GitHub vào thư mục tạm, rồi chạy bản đã build trong `site/`. Không cần npm install trên điện thoại. Nếu tải thất bại, lệnh dừng, không âm thầm chạy bản cũ. Giao diện sửa trên PC phải được build lại và upload cả site.
