@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import worker,{Dashboard} from './worker.mjs'
-test('hosted worker auth, SQLite persistence, partial reports, stale protection and cleanup',async()=>{
+test('hosted worker auth, SQLite persistence, partial reports, stale protection and cleanup',async t=>{
+  const now=Date.now()
+  t.mock.method(Date,'now',()=>now)
   const db=new DatabaseSync(':memory:')
   const ctx={storage:{sql:{exec:(query,...args)=>{
     const q=db.prepare(query)

@@ -24,7 +24,7 @@ export function getStats(data){
 export function rankAccounts(accounts,rows,field){
   const totals=new Map()
   if(sizes.includes(field)){
-    for(const account of accounts)if(Array.isArray(account.items))totals.set(account.name,0)
+    for(const account of accounts)if(account.groupReceivedAt?.Pet||account.items?.some(row=>row.type==='Pet'))totals.set(account.name,0)
   }
   for(const row of rows){
     const amount=field==='rap'?(Number.isFinite(row.rap)?row.qty*row.rap:null):row.size===field?row.qty:0

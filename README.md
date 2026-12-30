@@ -1,5 +1,15 @@
 # Web hosting cố định
 
+## Reporter và trạng thái acc
+
+Script quét kho: https://github.com/duyvip342/ps99-tracker . Script chọn dữ liệu được gửi; Setting web chỉ lọc dữ liệu đang có để hiển thị. Không tự điều khiển script từ web.
+
+Report hỗ trợ `tracking={intervalSeconds,groups}`. Nhóm Pet bật cần rules có class/name/rarities; các nhóm Item/Potion/Enchant bật cần class/name/level. Dùng all thay cho giá trị bỏ trống trong reporter. Nhóm tắt không ghi đè dữ liệu cũ của nhóm đó. Item gửi kèm sourceClass và itemId riêng; id chỉ là ID ảnh. Web phân biệt ID, size, tier, biến thể và rarity khi gộp, kể cả hai pet dùng chung thumbnail.
+
+Account xếp theo username. Nhịp thực tế dựa trên hai thời điểm server nhận gần nhất; quá hai nhịp không gửi sẽ Offline. Lần đầu dùng interval khai báo làm mốc tạm và báo đang đo. Bộ lọc web vẫn lưu riêng trên thiết bị. Inventory hiển thị đầy đủ class/variant/rarity/tier; Statistics có thiết lập bật/tắt từng bảng riêng.
+
+Đã kiểm tra trên giao diện với ba acc giả lập riêng: Huge tổng17, Golden2, TitanicRainbow3, GargantuanShinyRainbow1; Normal+BestDamage không cộng trùng; Coins Potion III5/all27; StrongPetsIII4; RAP tổng10620, xếp M8100>Z1510>A1010; Huge/h và damage theo dữ liệu fixture, Account A Offline khi dừng riêng A và M vẫn Online. Dữ liệu fixture đã được dọn. Chưa xác minh việc đọc kho Roblox thật vì phiên MCP không có kết nối client.
+
 **https://ps99.duyvip453.workers.dev**
 
 Bản hosting chạy trên Cloudflare Workers + SQLite Durable Object. PC/điện thoại mở trực tiếp URL này, không cần Termux hoặc tunnel. Username admin, dùng mật khẩu riêng đã được cấp; source không chứa mật khẩu hoặc writeToken. API script: POST /api/report với Bearer writeToken của **bản hosting** (khác khóa tự sinh trên Termux). Dữ liệu acc của bản hosting được giữ trong Cloudflare, không nằm trong GitHub hoặc máy cloud phone. Dữ liệu cũ ở Termux không bị xóa và chưa tự chuyển lên hosting.

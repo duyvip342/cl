@@ -35,19 +35,19 @@ export function matchesRule(p,r){
   if(r.legacyId)return String(p.id)===r.legacyId
   if(!validRule(r))return false
   const cls=norm(r.cls)
-  const aliases=p.size?['Pet',p.size,p.variant,p.size==='Damage'?'Normal':'',p.size==='Titanic'?'ttn':'',p.size==='Gargantuan'?'gag':'']:
-    [p.type,p.category,...(p.type==='Item'?['Inventory','Misc','Miscellaneous',p.name]:[])]
-  if(!aliases.some(alias=>norm(alias)===cls))return false
+  const aliases=p.size?['Pet',p.category,p.sourceClass,p.rarity,p.size==='Damage'?'':'Exclusive',p.size,p.variant,p.size==='Damage'?'Normal':'',p.size==='Titanic'?'ttn':'',p.size==='Gargantuan'?'gag':'']:
+    [p.type,p.sourceClass,p.category,...(p.type==='Item'?['Inventory','Misc','Miscellaneous',p.name]:[])]
+  if(cls!=='all'&&!aliases.some(alias=>norm(alias)===cls))return false
   const wanted=norm(r.name)
   if(wanted){
     const name=norm(p.name)
     const base=p.level?name.replace(/ (?:[ivx]+|[0-9]+)$/,''):name
-    if(![name,base,base.replace(/ potion$/,''),norm(p.size)+' '+base].includes(wanted))return false
+    if(wanted!=='all'&&![name,base,base.replace(/ potion$/,''),norm(p.itemId),norm(p.displayName),norm(p.size),norm(p.size)+' '+base].includes(wanted))return false
   }
   const levels=levelsOf(r)
-  if(levels.length&&(!p.level||!levels.some(l=>levelNumber(l)===levelNumber(p.level))))return false
+  if(levels.length&&!levels.includes('all')&&(!p.level||!levels.some(l=>levelNumber(l)===levelNumber(p.level))))return false
   const allowed=r.rarity.split(',').map(norm).filter(Boolean)
-  return !allowed.length||allowed.includes(norm(p.rarity))
+  return !allowed.length||allowed.includes('all')||allowed.includes(norm(p.rarity))||allowed.includes(norm(p.variant))
 }
 
 export function customPets(rows,{flags,pets:fields}){
@@ -63,7 +63,7 @@ export function customPets(rows,{flags,pets:fields}){
 export function stacks(rows){
   const map=new Map()
   for(const row of rows){
-    const key=[row.name,row.id,row.level,row.variant,row.rarity].join('/')
+    const key=[row.sourceClass??row.category??row.type,row.itemId??row.name,row.size,row.level,row.variant,row.rarity].join('/')
     if(!map.has(key))map.set(key,{...row,key,qty:0,owners:new Set()})
     const stack=map.get(key)
     stack.qty+=row.qty

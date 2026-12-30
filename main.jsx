@@ -44,7 +44,8 @@ function App(){
   },[])
   const [page,go] = useState(0)
   const [selected,pickPlayers] = useState([])
-  const [account,pick] = useState(0)
+  const [account,pick] = useState(null)
+  const accountIndex=Math.max(0,players.indexOf(account))
   React.useLayoutEffect(()=>{
     document.title=tabs[page]
     window.scrollTo(0,0)
@@ -55,9 +56,9 @@ function App(){
       return <button key={name} onClick={()=>go(i)} aria-pressed={page===i}><Icon/>{name}</button>
     })}</nav></header>
     {status&&<div role="status">{status}</div>}
-    {page===0 && <Inventory selected={selected} pick={pickPlayers}/>}
+    {page===0 && <Inventory selected={selected.filter(name=>players.includes(name))} pick={pickPlayers}/>}
     {page===1 && <Statistics/>}
-    {page===2 && <Accounts openInventory={()=>{pickPlayers([players[account]]);go(0)}} index={account} pick={pick}/>}
+    {page===2 && <Accounts openInventory={()=>{const name=players[accountIndex];pickPlayers(name?[name]:[]);go(0)}} index={accountIndex} pick={i=>pick(players[i])}/>}
     {page===3 && <SettingPage/>}
   </>
 }

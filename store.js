@@ -1,3 +1,5 @@
+import {captureReport} from './reporting.js'
+import {reportPresence} from './reporting.js'
 import {mkdirSync,readFileSync,writeFileSync,renameSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {types,sizes,classes} from './catalog.js'
@@ -26,7 +28,7 @@ function item(row,group){
     out.id=String(row.id)
   }
   for(const key of ['level','rap','power'])if(row[key]!=null)out[key]=count(row[key])
-  for(const key of ['category','rarity'])if(row[key]!=null)out[key]=title(row[key])
+  for(const key of ['category','rarity','sourceClass','itemId','displayName'])if(row[key]!=null)out[key]=title(row[key])
   if(type==='Pet'){
     const prefix=sizes.find(size=>out.name.toLowerCase().startsWith(size.toLowerCase()+' '))
     out.size=row.size??size??prefix??'Damage'
@@ -69,6 +71,7 @@ function snapshot(input,previous,now){
     acc.history=(previous?.history??[]).filter(([at])=>at>now-hour)
     if(delta>0)acc.history.push([now,delta])
   }
+  captureReport(input,previous,acc,now,requireValid)
   return acc
 }
 export function createStore(dir){
@@ -98,7 +101,7 @@ export function createStore(dir){
     },
     list(now=Date.now()){
       return Array.from(accounts.values(),({history,hugeTotal,...acc})=>({
-        ...acc,hugePerHour:history?.reduce((n,[at,delta])=>n+(at>now-hour?delta:0),0)
+        ...reportPresence(acc,now),hugePerHour:history?.reduce((n,[at,delta])=>n+(at>now-hour?delta:0),0)
       }))
     }
   }

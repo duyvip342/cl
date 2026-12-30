@@ -1,3 +1,4 @@
+import {reportPresence} from '../reporting.js'
 import {timingSafeEqual} from 'node:crypto'
 import {snapshot,validName,requireValid} from './schema.mjs'
 import {createEnricher} from './enrich.mjs'
@@ -50,7 +51,7 @@ export class Dashboard {
   list(now=Date.now()){
     return [...this.sql.exec('SELECT data FROM accounts ORDER BY name')].map(({data})=>{
       const {history,hugeTotal,...acc}=JSON.parse(data)
-      return {...acc,hugePerHour:history?.reduce((n,[at,delta])=>n+(at>now-3600000?delta:0),0)}
+      return reportPresence({...acc,hugePerHour:history?.reduce((n,[at,delta])=>n+(at>now-3600000?delta:0),0)},now)
     })
   }
   async fetch(req){
@@ -68,7 +69,7 @@ export class Dashboard {
       }
       if(path==='/api/state'&&req.method==='GET'){
         if(Date.now()>=this.expires){
-          const rows=this.list();this.cache=JSON.stringify(this.enrich.apply(rows));this.etag='"'+crypto.randomUUID()+'"';this.expires=Date.now()+60000
+          const rows=this.list();this.cache=JSON.stringify(this.enrich.apply(rows));this.etag='"'+crypto.randomUUID()+'"';this.expires=Math.min(Date.now()+60000,...rows.map(r=>r.offlineAt).filter(at=>at>Date.now()))
           this.ctx.waitUntil(this.enrich.refresh(rows).catch(()=>{}))
         }
         const headers={...security,ETag:this.etag,'Content-Type':'application/json; charset=utf-8'}

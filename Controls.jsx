@@ -21,7 +21,7 @@ function RuleEditor({rule,change,remove,label,type,pet=false}){
     <div className="rule-fields">
       <label>Class *<input required placeholder={rule.legacyId||cls} value={rule.cls} onChange={e=>patch({cls:e.target.value})}/></label>
       <label>Name<input placeholder={name} value={rule.name} onChange={e=>patch({name:e.target.value})}/></label>
-      {pet&&<label>Rarities<input placeholder="Basic, Rare" value={rule.rarity} onChange={e=>patch({rarity:e.target.value})}/></label>}
+      {pet&&<label>Rarities / variants<input placeholder="all, Rainbow, Shiny Rainbow, Exclusive" value={rule.rarity} onChange={e=>patch({rarity:e.target.value})}/></label>}
     </div>
     <div className="level-fields">
       {levels.map((level,i)=><label key={i}>Level {i+1}

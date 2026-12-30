@@ -1,3 +1,4 @@
+import {captureReport} from '../reporting.js'
 import {types,sizes,classes} from '../catalog.js'
 const hour=3600000
 export function requireValid(ok,message,status=400){
@@ -23,7 +24,7 @@ function item(row,group){
     out.id=String(row.id)
   }
   for(const key of ['level','rap','power'])if(row[key]!=null)out[key]=count(row[key])
-  for(const key of ['category','rarity'])if(row[key]!=null)out[key]=title(row[key])
+  for(const key of ['category','rarity','sourceClass','itemId','displayName'])if(row[key]!=null)out[key]=title(row[key])
   if(type==='Pet'){
     const prefix=sizes.find(size=>out.name.toLowerCase().startsWith(size.toLowerCase()+' '))
     out.size=row.size??size??prefix??'Damage'
@@ -66,6 +67,7 @@ export function snapshot(input,previous,now){
     acc.history=(previous?.history??[]).filter(([at])=>at>now-hour)
     if(delta>0)acc.history.push([now,delta])
   }
+  captureReport(input,previous,acc,now,requireValid)
   return acc
 }
 
