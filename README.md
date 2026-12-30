@@ -8,7 +8,7 @@ Report hỗ trợ `tracking={intervalSeconds,groups}`. Nhóm Pet bật cần rul
 
 Account xếp theo username. Nhịp thực tế dựa trên hai thời điểm server nhận gần nhất; quá hai nhịp không gửi sẽ Offline. Lần đầu dùng interval khai báo làm mốc tạm và báo đang đo. Bộ lọc web vẫn lưu riêng trên thiết bị. Inventory hiển thị đầy đủ class/variant/rarity/tier; Statistics có thiết lập bật/tắt từng bảng riêng.
 
-Thanh chấm dưới tên acc biểu thị Online/Offline. Bấm pet trong Inventory để xem tất cả acc đã báo cáo sở hữu đúng pet/biến thể đó và số lượng từng acc; bấm tên để mở Account. Delete account cần xác nhận, xóa kho/stats/lịch sử đã lưu; không chặn lần gửi sau. Nếu reporter vẫn chạy, acc có thể xuất hiện lại ở báo cáo kế tiếp. Cả hosting và server Node hỗ trợ thao tác này.
+Hàng chấm ở đáy thẻ hồ sơ biểu thị Online/Offline. Account hiển thị đầy đủ Pet/Item/Potion/Enchant đã nhận của acc đang chọn, không dùng bộ lọc Setting của tab Inventory và không hiện cấu hình reporter. Font Fredoka One theo mẫu hồ sơ. Bấm pet để xem tất cả acc đã báo cáo sở hữu đúng pet/biến thể đó và số lượng từng acc; bấm tên để mở Account. Delete account cần xác nhận, xóa kho/stats/lịch sử đã lưu; không chặn lần gửi sau. Nếu reporter vẫn chạy, acc có thể xuất hiện lại ở báo cáo kế tiếp. Cả hosting và server Node hỗ trợ thao tác này.
 
 Đã kiểm tra trên giao diện với ba acc giả lập riêng: Huge tổng17, Golden2, TitanicRainbow3, GargantuanShinyRainbow1; Normal+BestDamage không cộng trùng; Coins Potion III5/all27; StrongPetsIII4; RAP tổng10620, xếp M8100>Z1510>A1010; Huge/h và damage theo dữ liệu fixture, Account A Offline khi dừng riêng A và M vẫn Online. Dữ liệu fixture đã được dọn. Chưa xác minh việc đọc kho Roblox thật vì phiên MCP không có kết nối client.
 

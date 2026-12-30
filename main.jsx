@@ -1,7 +1,5 @@
 import React, {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import '@fontsource/fredoka/latin-600.css'
-import '@fontsource/fredoka/latin-700.css'
 import {InventoryIcon,StatisticsIcon,GearIcon} from './Art'
 import {Accounts,Person} from './Accounts'
 import './style.css'

@@ -94,7 +94,7 @@ export function makeServer(dir,{online=true}={}){
         return
       }
       const file=path==='/'?'index.html':path.slice(1)
-      requireValid(/^(?:(?:assets|everline|ps99)\/)?[\w.-]+$/.test(file)&&Object.hasOwn(mime,extname(file)),'Not found',404)
+      requireValid(/^(?:(?:assets|everline|ps99|fonts)\/)?[\w.-]+$/.test(file)&&Object.hasOwn(mime,extname(file)),'Not found',404)
       const target=join(site,file)
       requireValid(statSync(target,{throwIfNoEntry:false})?.isFile(),'Not found',404)
       res.setHeader('Content-Type',mime[extname(file)])

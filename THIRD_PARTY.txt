@@ -1,3 +1,8 @@
+=== Fredoka One (profile/reference typography) ===
+Vendored from @fontsource/fredoka-one 6.0.1 (npm).
+File: public/fonts/FredokaOne-Regular.woff2
+License: SIL Open Font License 1.1; full notice in public/fonts/OFL.txt.
+
 === @fontsource/fredoka ===
 Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
 
